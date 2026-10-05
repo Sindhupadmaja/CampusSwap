@@ -1,0 +1,22 @@
+# Python / virtual env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local data – recreated by `migrate` + `seed_demo`
+db.sqlite3
+media/
+staticfiles/
+
+# Demo images
+# (real demo images in market/seed_images/ ARE committed so a fresh clone shows them)
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
