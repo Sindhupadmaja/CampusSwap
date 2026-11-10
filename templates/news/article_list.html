@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Campus news{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4"><div class="eyebrow">Campus news &amp; guides</div><h1 class="h2">News</h1><p class="text-muted mb-0">Tips for buying and selling, term-start book lists and safety updates from the CampusSwap team.</p></div>
+  {% if page.object_list %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    {% for a in page.object_list %}
+    <div class="col">
+      <article class="cs-card p-4 h-100 d-flex flex-column">
+        <div class="small text-muted mb-1">{{ a.created_at|date:"M j, Y" }}{% if a.author %} · {{ a.author.first_name|default:a.author.username }}{% endif %}</div>
+        <h2 class="h5"><a href="{{ a.get_absolute_url }}" class="text-reset text-decoration-none stretched-link">{{ a.title }}</a></h2>
+        <p class="text-muted mb-3">{{ a.summary|default:a.body|truncatewords:28 }}</p>
+        <div class="mt-auto d-flex flex-wrap gap-1">{% for c in a.courses.all %}<span class="chip chip-course">{{ c.code }}</span>{% endfor %}</div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="mt-4" aria-label="News pages"><ul class="pagination justify-content-center">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}">‹</a></li>{% endif %}
+    <li class="page-item active"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}">›</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+  {% else %}
+  <div class="cs-card empty-state"><i class="bi bi-newspaper"></i><p class="mt-2 mb-0">No news yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
