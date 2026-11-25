@@ -1,0 +1,37 @@
+CampusSwap – how to run it on your computer (Windows)
+=====================================================
+
+You need Python 3.10 or newer (python.org) – tick "Add Python to PATH" when installing.
+
+Run it (demo data and the REAL book covers and item photos are already included)
+  1. Open this folder in VS Code (File > Open Folder).
+  2. Open the terminal (Ctrl + `) and run, one line at a time:
+
+       py -m venv .venv
+       .venv\Scripts\Activate.ps1
+       pip install -r requirements.txt
+       python manage.py migrate
+       python manage.py runserver
+
+     (If Activate.ps1 is blocked, run first:
+      Set-ExecutionPolicy -Scope CurrentUser RemoteSigned)
+
+  3. Open http://127.0.0.1:8000 in your browser.
+
+To rebuild the demo data from scratch (still with the real images, no internet needed):
+
+       python manage.py seed_demo --reset
+
+Or just double-click run_demo.bat – it sets everything up and runs the tests.
+
+Logins (all in DEMO_ACCOUNTS.md)
+  Student:   priya_s    / Priya#Swap26
+  Student:   emily_c    / Emily#Swap26
+  Moderator: mod_jordan / Mod#Swap26
+  Admin:     admin      / Admin#Swap26   (http://127.0.0.1:8000/admin/)
+
+Live chat demo: log in as priya_s in one window and emily_c in a private
+window, then send a message from Emily – it appears instantly for Priya.
+
+Run the tests:  python manage.py test      (135 tests)
+Code on GitHub: https://github.com/Sindhupadmaja/CampusSwap

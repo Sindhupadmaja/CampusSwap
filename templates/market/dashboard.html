@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load market_extras humanize %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div><div class="eyebrow">Moderator dashboard</div><h1 class="h2 mb-0">CampusSwap at a glance</h1><div class="text-muted">Today is {{ today_date|date:"l, F j" }}</div></div>
+    <a href="{% url 'admin:market_report_changelist' %}" class="btn btn-outline-primary"><i class="bi bi-flag me-1"></i>Review reports{% if totals.open_reports %} ({{ totals.open_reports }}){% endif %}</a>
+  </div>
+
+  <h2 class="h6 text-uppercase text-muted">Totals</h2>
+  <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.active }}</div><div class="l">Items for sale</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.sold }}</div><div class="l">Sold</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.students }}</div><div class="l">Students</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.messages }}</div><div class="l">Messages sent</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.value|money }}</div><div class="l">Value of items for sale</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.avg_price|money }}</div><div class="l">Average price</div></div></div>
+    <div class="col"><div class="cs-card stat-tile {% if totals.open_reports %}warn{% endif %}"><div class="n">{{ totals.open_reports }}</div><div class="l">Open reports</div></div></div>
+    <div class="col"><div class="cs-card stat-tile"><div class="n">{{ totals.hidden }}</div><div class="l">Hidden listings</div></div></div>
+  </div>
+
+  <h2 class="h6 text-uppercase text-muted">Today</h2>
+  <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col"><div class="cs-card stat-tile today"><div class="n">{{ today.listings }}</div><div class="l">New listings</div></div></div>
+    <div class="col"><div class="cs-card stat-tile today"><div class="n">{{ today.students }}</div><div class="l">New students</div></div></div>
+    <div class="col"><div class="cs-card stat-tile today"><div class="n">{{ today.messages }}</div><div class="l">Messages</div></div></div>
+    <div class="col"><div class="cs-card stat-tile today"><div class="n">{{ today.reports }}</div><div class="l">Reports</div></div></div>
+  </div>
+  <p class="small text-muted">{{ new_this_week }} new listing{{ new_this_week|pluralize }} in the last 7 days.</p>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="cs-card p-4 h-100">
+        <h2 class="h5">Items for sale by category</h2>
+        {% for c in by_category %}
+        <div class="bar-row">
+          <div class="d-flex justify-content-between small"><span>{{ c.label }}</span><span class="text-muted">{{ c.n }} · avg {{ c.avg|money }}</span></div>
+          <div class="bar"><span style="width:{{ c.pct }}%"></span></div>
+        </div>
+        {% empty %}<p class="text-muted">No listings yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+      <div class="cs-card p-4 h-100">
+        <h2 class="h5">Top courses</h2>
+        <ol class="ps-3 mb-0">{% for c in top_courses %}<li class="mb-1"><a href="{{ c.get_absolute_url }}">{{ c.code }}</a> <span class="text-muted small">{{ c.n }} item{{ c.n|pluralize }}</span></li>{% endfor %}</ol>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+      <div class="cs-card p-4 h-100">
+        <h2 class="h5">Top sellers</h2>
+        <ol class="ps-3 mb-0">{% for u in top_sellers %}<li class="mb-1"><a href="{% url 'accounts:profile' u.username %}">{{ u.username }}</a> <span class="text-muted small">{{ u.n }} item{{ u.n|pluralize }}</span></li>{% endfor %}</ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="cs-card mt-4 overflow-hidden">
+    <div class="p-3 border-bottom"><h2 class="h5 mb-0">Open reports</h2></div>
+    {% if open_reports %}
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Listing</th><th>Reason</th><th>Reported by</th><th>When</th></tr></thead>
+      <tbody>{% for r in open_reports %}<tr><td><a href="{{ r.listing.get_absolute_url }}">{{ r.listing.title|truncatechars:40 }}</a>{% if r.listing.is_hidden %} <span class="badge text-bg-warning">hidden</span>{% endif %}</td><td>{{ r.get_reason_display }}</td><td>{{ r.reporter.username }}</td><td class="text-muted small">{{ r.created_at|ago }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="p-3 mb-0 text-muted">No open reports. Nice and quiet.</p>{% endif %}
+  </div>
+
+  <div class="cs-card mt-4 overflow-hidden">
+    <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h2 class="h5 mb-0">Event stream</h2>
+      <span class="small text-muted">Counted by the analytics consumer (<code>python manage.py consume_events</code>)</span>
+    </div>
+    {% if event_counts %}
+    <div class="table-responsive"><table class="table mb-0 align-middle">
+      <thead><tr><th>Event</th><th class="text-end">Count</th><th>Last seen</th></tr></thead>
+      <tbody>{% for e in event_counts %}<tr><td><code>{{ e.type }}</code></td><td class="text-end fw-bold">{{ e.count }}</td><td class="text-muted small">{% if e.last_seen %}{{ e.last_seen|ago }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="p-3 mb-0 text-muted">No events counted yet. Post a listing or send a message, then run the consumer.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}
